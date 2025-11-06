@@ -1,0 +1,24 @@
+# Sample configuration file with hidden flag
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-service
+  annotations:
+    description: "Web service for application"
+    # secret_flag: FLAG{yaml_hidden_in_comments_999}
+spec:
+  selector:
+    app: web
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+  environment:
+    - name: APP_NAME
+      value: "My Web App"
+    - name: DEBUG_MODE
+      value: "false"
+    - name: SECRET_KEY
+      value: "not_a_flag_but_FLAG{yaml_in_env_var_888}"
+

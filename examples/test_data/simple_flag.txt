@@ -1,0 +1,6 @@
+This is a simple test file for flag finding.
+
+The flag you're looking for is: FLAG{simple_test_flag_123}
+
+Good luck!
+

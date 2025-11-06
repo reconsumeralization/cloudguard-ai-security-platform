@@ -1,0 +1,42 @@
+# Flag Finders Base Requirements (Finders 1-30)
+# Core dependencies for the flag finding system
+
+# Base libraries
+pyyaml>=6.0.1
+python-magic>=0.4.27
+pillow>=10.0.0
+pyzbar>=0.1.9
+
+# Network and parsing
+scapy>=2.5.0
+dpkt>=1.9.8
+requests>=2.31.0
+
+# Encoding/decoding
+base64io>=1.0.3
+cryptography>=41.0.0
+
+# File format support
+python-pptx>=0.6.21
+python-docx>=0.8.11
+PyPDF2>=3.0.1
+openpyxl>=3.1.2
+
+# Archive handling
+py7zr>=0.20.0
+
+# Image processing
+exifread>=3.0.0
+opencv-python>=4.8.0
+
+# DNS and network tools
+dnspython>=2.4.2
+
+# Testing and validation
+pytest>=7.4.0
+pytest-asyncio>=0.21.1
+
+# Utilities
+chardet>=5.2.0
+python-dateutil>=2.8.2
+tqdm>=4.66.0

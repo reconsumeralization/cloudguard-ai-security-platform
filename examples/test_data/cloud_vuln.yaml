@@ -1,0 +1,74 @@
+# Vulnerable Kubernetes Configuration (Test Data)
+# This demonstrates container escape vectors
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vulnerable-pod
+  labels:
+    app: test
+    flag: FLAG{k8s_hostpath_escape_666}
+spec:
+  # VULNERABLE: hostNetwork allows access to host network
+  hostNetwork: true
+  
+  # VULNERABLE: hostPID allows seeing host processes
+  hostPID: true
+  
+  containers:
+    - name: app
+      image: nginx:latest
+      
+      # VULNERABLE: Privileged mode
+      securityContext:
+        privileged: true
+        capabilities:
+          add:
+            - SYS_ADMIN
+      
+      # VULNERABLE: Mounting host root filesystem
+      volumeMounts:
+        - name: host-root
+          mountPath: /host
+        
+        # VULNERABLE: Docker socket access
+        - name: docker-sock
+          mountPath: /var/run/docker.sock
+      
+      env:
+        - name: FLAG_LOCATION
+          value: "/host/root/.flag"
+        - name: HINT
+          value: "FLAG{docker_socket_escape_777}"
+  
+  volumes:
+    # VULNERABLE: hostPath to root
+    - name: host-root
+      hostPath:
+        path: /
+        type: Directory
+    
+    # VULNERABLE: Docker socket
+    - name: docker-sock
+      hostPath:
+        path: /var/run/docker.sock
+        type: Socket
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: metadata-access
+spec:
+  containers:
+    - name: app
+      image: alpine
+      command:
+        - sh
+        - -c
+        - |
+          # Try to access cloud metadata
+          # FLAG{cloud_metadata_169254_555}
+          curl http://169.254.169.254/latest/meta-data/ || true
+          curl http://metadata.google.internal/computeMetadata/v1/ || true
+

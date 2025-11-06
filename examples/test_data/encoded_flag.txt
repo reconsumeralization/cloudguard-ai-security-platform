@@ -1,0 +1,10 @@
+This challenge contains an encoded flag.
+
+Base64 encoded: RkxBR3tiYXNlNjRfZW5jb2RlZF90ZXN0XzQ1Nn0=
+
+Hex encoded: 464c41477b6865785f656e636f6465645f746573745f3738397d
+
+ROT13 encoded: SYNT{ebg13_rapbqrq_grfg_012}
+
+Can you find all three flags?
+

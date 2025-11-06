@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Judge Dashboard - OT-DefRec CTF</title>
+    <link rel="stylesheet" href="../static/style.css">
+    <style>
+        .judge-panel {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .submission-list {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .submission-item {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submission-item:hover {
+            border-color: var(--primary);
+            background: #f3f4f6;
+        }
+
+        .submission-item.selected {
+            border-color: var(--primary);
+            background: #dbeafe;
+        }
+
+        .submission-item.needs-grading {
+            border-left: 4px solid var(--warning);
+        }
+
+        .submission-item.graded {
+            border-left: 4px solid var(--success);
+        }
+
+        .grading-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .score-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .rubric-breakdown {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+
+        .rubric-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rubric-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-preview {
+            background: #1f2937;
+            color: #e5e7eb;
+            padding: 1rem;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 400px;
+            overflow-y: auto;
+            margin: 1rem 0;
+        }
+
+        .event-log {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .event-item {
+            padding: 0.75rem;
+            border-left: 3px solid var(--border);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .event-item.submission {
+            border-color: var(--primary);
+            background: #dbeafe;
+        }
+
+        .event-item.grading {
+            border-color: var(--success);
+            background: #d1fae5;
+        }
+
+        .event-item.registration {
+            border-color: var(--secondary);
+            background: #f3e8ff;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .notes-area {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .duplicate-warning {
+            background: #fef3c7;
+            border: 2px solid var(--warning);
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">OT-DefRec CTF - Judge Dashboard</div>
+            <div class="nav-links">
+                <a href="/">Challenges</a>
+                <a href="/scoreboard">Scoreboard</a>
+                <a href="/admin" class="active">Admin</a>
+                <a href="#" id="logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-teams">0</div>
+                <div class="stat-label">Teams Registered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-submissions">0</div>
+                <div class="stat-label">Total Submissions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-pending">0</div>
+                <div class="stat-label">Pending Review</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-avg-score">0</div>
+                <div class="stat-label">Average Score</div>
+            </div>
+        </div>
+
+        <!-- Judge Panel -->
+        <h2>Submission Review</h2>
+        <div class="judge-panel">
+            <!-- Submission List -->
+            <div class="submission-list">
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="graded">Graded</button>
+                    <button class="filter-btn" data-filter="p1">P1</button>
+                    <button class="filter-btn" data-filter="p2">P2</button>
+                    <button class="filter-btn" data-filter="p3">P3</button>
+                    <button class="filter-btn" data-filter="p4">P4</button>
+                    <button class="filter-btn" data-filter="p5">P5</button>
+                    <button class="filter-btn" data-filter="bonus">Bonus</button>
+                </div>
+
+                <div id="submission-list-container">
+                    <!-- Submissions loaded dynamically -->
+                    <p class="loading">Loading submissions...</p>
+                </div>
+            </div>
+
+            <!-- Grading Panel -->
+            <div class="grading-panel" id="grading-panel">
+                <div id="no-selection" style="text-align: center; padding: 2rem; color: #666;">
+                    <p>Select a submission to review</p>
+                </div>
+
+                <div id="grading-form" style="display: none;">
+                    <h3>Submission #<span id="submission-id">-</span></h3>
+
+                    <div class="form-group">
+                        <label>Team: <strong id="team-name">-</strong></label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Challenge: <strong id="challenge-name">-</strong></label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>File: <strong id="filename">-</strong></label>
+                        <button class="btn secondary" id="download-btn" style="margin-top: 0.5rem;">Download File</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Submitted: <span id="submitted-at">-</span></label>
+                    </div>
+
+                    <!-- Auto-grading results -->
+                    <div id="auto-grade-results" style="display: none;">
+                        <h4>Auto-Grading Results</h4>
+                        <div class="rubric-breakdown">
+                            <div class="rubric-item">
+                                <span>Auto Score:</span>
+                                <strong><span id="auto-score">-</span> / <span id="max-score">-</span></strong>
+                            </div>
+                            <div id="breakdown-container"></div>
+                        </div>
+
+                        <div id="errors-container" style="margin: 1rem 0;"></div>
+                        <div id="warnings-container" style="margin: 1rem 0;"></div>
+                    </div>
+
+                    <!-- File Preview -->
+                    <div class="form-group">
+                        <label>File Preview:</label>
+                        <div class="file-preview" id="file-preview">
+                            <em>Click "Load Preview" to view file contents</em>
+                        </div>
+                        <button class="btn secondary" id="load-preview-btn">Load Preview</button>
+                    </div>
+
+                    <!-- Duplicate Detection -->
+                    <div id="duplicate-warning" style="display: none;" class="duplicate-warning">
+                        <strong>⚠️ Possible Duplicate Detected</strong>
+                        <p id="duplicate-info"></p>
+                    </div>
+
+                    <!-- Manual Grading -->
+                    <h4>Manual Grading</h4>
+                    <div class="score-input-group">
+                        <div class="form-group">
+                            <label>Manual Score Override</label>
+                            <input type="number" id="manual-score" min="0" max="200" placeholder="Leave blank to use auto-score">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Score Adjustment</label>
+                            <select id="score-adjustment">
+                                <option value="0">No adjustment</option>
+                                <option value="10">+10 (Excellent presentation)</option>
+                                <option value="5">+5 (Good documentation)</option>
+                                <option value="-5">-5 (Minor issues)</option>
+                                <option value="-10">-10 (Major issues)</option>
+                                <option value="-20">-20 (Plagiarism/cheating)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Judge Notes</label>
+                        <textarea class="notes-area" id="judge-notes" placeholder="Add notes about this submission..."></textarea>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn primary" id="save-grade-btn">Save Grade</button>
+                        <button class="btn secondary" id="regrade-btn">Re-run Auto-Grader</button>
+                        <button class="btn secondary" id="flag-btn">Flag for Review</button>
+                    </div>
+
+                    <div id="save-status" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Event Log -->
+        <h2>Event Log</h2>
+        <div class="event-log">
+            <div id="event-log-container">
+                <p class="loading">Loading events...</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 OT-DefRec CTF - Judge Dashboard</p>
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // WebSocket connection
+        const socket = io();
+
+        let currentSubmission = null;
+        let submissions = [];
+        let currentFilter = 'all';
+
+        // Load initial data
+        loadStatistics();
+        loadSubmissions();
+        loadEvents();
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.dataset.filter;
+                renderSubmissions();
+            });
+        });
+
+        // Load statistics
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/admin/stats');
+                const stats = await response.json();
+
+                document.getElementById('stat-teams').textContent = stats.total_teams || 0;
+                document.getElementById('stat-submissions').textContent = stats.total_submissions || 0;
+                document.getElementById('stat-pending').textContent = stats.pending_submissions || 0;
+                document.getElementById('stat-avg-score').textContent = stats.average_score || 0;
+            } catch (error) {
+                console.error('Failed to load statistics:', error);
+            }
+        }
+
+        // Load submissions
+        async function loadSubmissions() {
+            try {
+                const response = await fetch('/api/admin/submissions');
+                submissions = await response.json();
+                renderSubmissions();
+            } catch (error) {
+                console.error('Failed to load submissions:', error);
+                document.getElementById('submission-list-container').innerHTML =
+                    '<p class="alert error">Failed to load submissions</p>';
+            }
+        }
+
+        // Render submissions
+        function renderSubmissions() {
+            const container = document.getElementById('submission-list-container');
+
+            let filtered = submissions;
+            if (currentFilter !== 'all') {
+                if (currentFilter === 'pending') {
+                    filtered = submissions.filter(s => !s.graded || s.needs_review);
+                } else if (currentFilter === 'graded') {
+                    filtered = submissions.filter(s => s.graded && !s.needs_review);
+                } else {
+                    filtered = submissions.filter(s => s.challenge === currentFilter);
+                }
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">No submissions found</p>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(sub => {
+                const statusClass = sub.graded ? 'graded' : 'needs-grading';
+                const selected = currentSubmission && currentSubmission.id === sub.id ? 'selected' : '';
+
+                return `
+                    <div class="submission-item ${statusClass} ${selected}" data-id="${sub.id}">
+                        <div><strong>${sub.team_name}</strong> - ${sub.challenge.toUpperCase()}</div>
+                        <div style="font-size: 0.9rem; color: #666;">
+                            ${sub.filename} • ${new Date(sub.submitted_at).toLocaleString()}
+                        </div>
+                        <div style="font-size: 0.9rem; margin-top: 0.5rem;">
+                            Score: ${sub.score || 0} / ${sub.max_score || 200}
+                            ${sub.graded ? '✓' : '⏳'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add click handlers
+            document.querySelectorAll('.submission-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    const submission = submissions.find(s => s.id === id);
+                    if (submission) {
+                        selectSubmission(submission);
+                    }
+                });
+            });
+        }
+
+        // Select submission
+        function selectSubmission(submission) {
+            currentSubmission = submission;
+
+            document.getElementById('no-selection').style.display = 'none';
+            document.getElementById('grading-form').style.display = 'block';
+
+            document.getElementById('submission-id').textContent = submission.id;
+            document.getElementById('team-name').textContent = submission.team_name;
+            document.getElementById('challenge-name').textContent = submission.challenge.toUpperCase();
+            document.getElementById('filename').textContent = submission.filename;
+            document.getElementById('submitted-at').textContent = new Date(submission.submitted_at).toLocaleString();
+
+            // Auto-grading results
+            if (submission.graded && submission.details) {
+                document.getElementById('auto-grade-results').style.display = 'block';
+                document.getElementById('auto-score').textContent = submission.score;
+                document.getElementById('max-score').textContent = submission.max_score;
+
+                // Breakdown
+                const breakdown = submission.details.breakdown || {};
+                const breakdownHtml = Object.entries(breakdown).map(([key, value]) => {
+                    return `
+                        <div class="rubric-item">
+                            <span>${key.replace('_', ' ')}:</span>
+                            <strong>${value}</strong>
+                        </div>
+                    `;
+                }).join('');
+                document.getElementById('breakdown-container').innerHTML = breakdownHtml;
+
+                // Errors
+                const errors = submission.details.errors || [];
+                if (errors.length > 0) {
+                    document.getElementById('errors-container').innerHTML = `
+                        <div class="alert error">
+                            <strong>Errors:</strong>
+                            <ul>${errors.map(e => `<li>${e}</li>`).join('')}</ul>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('errors-container').innerHTML = '';
+                }
+
+                // Warnings
+                const warnings = submission.details.warnings || [];
+                if (warnings.length > 0) {
+                    document.getElementById('warnings-container').innerHTML = `
+                        <div class="alert" style="background: #fef3c7; color: #92400e;">
+                            <strong>Warnings:</strong>
+                            <ul>${warnings.map(w => `<li>${w}</li>`).join('')}</ul>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('warnings-container').innerHTML = '';
+                }
+            }
+
+            // Load judge notes if any
+            document.getElementById('judge-notes').value = submission.judge_notes || '';
+            document.getElementById('manual-score').value = submission.manual_score || '';
+
+            renderSubmissions(); // Re-render to show selection
+        }
+
+        // Download file
+        document.getElementById('download-btn').addEventListener('click', function() {
+            if (currentSubmission) {
+                window.open(`/api/admin/submissions/${currentSubmission.id}/download`, '_blank');
+            }
+        });
+
+        // Load preview
+        document.getElementById('load-preview-btn').addEventListener('click', async function() {
+            if (!currentSubmission) return;
+
+            try {
+                const response = await fetch(`/api/admin/submissions/${currentSubmission.id}/preview`);
+                const data = await response.json();
+
+                if (data.content) {
+                    document.getElementById('file-preview').textContent = data.content;
+                } else {
+                    document.getElementById('file-preview').innerHTML = '<em>Preview not available</em>';
+                }
+            } catch (error) {
+                document.getElementById('file-preview').innerHTML = '<em>Failed to load preview</em>';
+            }
+        });
+
+        // Save grade
+        document.getElementById('save-grade-btn').addEventListener('click', async function() {
+            if (!currentSubmission) return;
+
+            const manualScore = document.getElementById('manual-score').value;
+            const adjustment = parseInt(document.getElementById('score-adjustment').value);
+            const notes = document.getElementById('judge-notes').value;
+
+            let finalScore = manualScore ? parseInt(manualScore) : currentSubmission.score;
+            finalScore += adjustment;
+            finalScore = Math.max(0, Math.min(finalScore, currentSubmission.max_score));
+
+            try {
+                const response = await fetch(`/api/admin/submissions/${currentSubmission.id}/grade`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        score: finalScore,
+                        manual_score: manualScore || null,
+                        adjustment: adjustment,
+                        notes: notes
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('save-status').innerHTML =
+                        '<div class="alert success">Grade saved successfully!</div>';
+
+                    // Reload submissions
+                    setTimeout(() => {
+                        loadSubmissions();
+                        loadStatistics();
+                        document.getElementById('save-status').innerHTML = '';
+                    }, 2000);
+                } else {
+                    document.getElementById('save-status').innerHTML =
+                        '<div class="alert error">Failed to save grade</div>';
+                }
+            } catch (error) {
+                document.getElementById('save-status').innerHTML =
+                    '<div class="alert error">Error saving grade</div>';
+            }
+        });
+
+        // Re-run auto-grader
+        document.getElementById('regrade-btn').addEventListener('click', async function() {
+            if (!currentSubmission) return;
+
+            try {
+                const response = await fetch(`/api/admin/submissions/${currentSubmission.id}/regrade`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('save-status').innerHTML =
+                        '<div class="alert success">Re-graded successfully!</div>';
+
+                    setTimeout(() => {
+                        loadSubmissions();
+                        document.getElementById('save-status').innerHTML = '';
+                    }, 2000);
+                } else {
+                    document.getElementById('save-status').innerHTML =
+                        '<div class="alert error">Failed to re-grade</div>';
+                }
+            } catch (error) {
+                document.getElementById('save-status').innerHTML =
+                    '<div class="alert error">Error re-grading</div>';
+            }
+        });
+
+        // Load events
+        async function loadEvents() {
+            try {
+                const response = await fetch('/api/admin/events?limit=50');
+                const events = await response.json();
+
+                const container = document.getElementById('event-log-container');
+                container.innerHTML = events.map(event => {
+                    return `
+                        <div class="event-item ${event.event_type}">
+                            <strong>${event.event_type}</strong> - Team ${event.team_id || 'N/A'}
+                            ${event.challenge ? `(${event.challenge.toUpperCase()})` : ''}
+                            <div style="font-size: 0.85rem; color: #666;">
+                                ${event.message} • ${new Date(event.timestamp).toLocaleString()}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('Failed to load events:', error);
+            }
+        }
+
+        // WebSocket: Real-time updates
+        socket.on('score_update', function(data) {
+            console.log('New submission:', data);
+            loadSubmissions();
+            loadStatistics();
+            loadEvents();
+        });
+
+        socket.on('team_registered', function(data) {
+            console.log('New team:', data);
+            loadStatistics();
+            loadEvents();
+        });
+    </script>
+</body>
+</html>

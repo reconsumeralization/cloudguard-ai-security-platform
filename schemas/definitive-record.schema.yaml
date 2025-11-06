@@ -1,0 +1,388 @@
+# Definitive Record Schema v1.0
+# Based on CISA/NCSC Joint Guidance (Sep 29, 2025)
+# This schema defines the authoritative OT architecture record
+
+version: "1.0"
+required_fields:
+  - version
+  - plant
+  - zones
+  - connectivity
+  - change_log
+
+schema:
+  version:
+    type: string
+    description: "Schema version (semver)"
+    example: "1.0.0"
+
+  plant:
+    type: object
+    required: [name, owner, location]
+    properties:
+      name:
+        type: string
+        description: "Plant/facility name"
+      owner:
+        type: string
+        description: "Responsible organization"
+      location:
+        type: string
+        description: "Physical location"
+      criticality:
+        type: string
+        enum: [critical, high, medium, low]
+        description: "National critical infrastructure classification"
+      purdue_model:
+        type: boolean
+        description: "Does architecture follow Purdue model?"
+
+  zones:
+    type: array
+    description: "Network zones/conduits per IEC 62443"
+    items:
+      type: object
+      required: [name, level, assets]
+      properties:
+        name:
+          type: string
+          description: "Zone identifier"
+        level:
+          type: integer
+          description: "Purdue level (0-5)"
+          minimum: 0
+          maximum: 5
+        security_level:
+          type: string
+          enum: [SL1, SL2, SL3, SL4]
+          description: "IEC 62443 Security Level"
+        description:
+          type: string
+        assets:
+          type: array
+          items:
+            $ref: "#/definitions/asset"
+
+  definitions:
+    asset:
+      type: object
+      required: [id, role, vendor, criticality]
+      properties:
+        id:
+          type: string
+          description: "Unique asset identifier"
+        role:
+          type: string
+          enum: [PLC, RTU, HMI, SCADA, Historian, Firewall, Switch, Router, IDS, Workstation, Engineering_Station, Safety_System]
+        vendor:
+          type: string
+        model:
+          type: string
+        firmware_version:
+          type: string
+        serial_number:
+          type: string
+        ip_address:
+          type: string
+          pattern: "^(?:[0-9]{1,3}\\.){3}[0-9]{1,3}$"
+        mac_address:
+          type: string
+          pattern: "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$"
+        criticality:
+          type: string
+          enum: [safety, production, support, administrative]
+          description: "Asset criticality classification"
+        availability_constraint:
+          type: string
+          enum: [high, medium, low]
+          description: "Downtime tolerance"
+        exposure:
+          type: string
+          enum: [internet, DMZ, internal, airgapped]
+        protocols:
+          type: array
+          items:
+            type: object
+            required: [name, port]
+            properties:
+              name:
+                type: string
+                enum: [modbus, dnp3, opcua, bacnet, profinet, ethernetip, hart, iec104, mqtt, coap, http, https, ssh, rdp, vnc]
+              port:
+                type: string
+                pattern: "^[0-9]{1,5}/(tcp|udp)$"
+              peers:
+                type: array
+                items:
+                  type: string
+                description: "List of asset IDs that communicate via this protocol"
+              encrypted:
+                type: boolean
+              authenticated:
+                type: boolean
+        third_party_access:
+          type: boolean
+        third_party_details:
+          type: object
+          properties:
+            vendor:
+              type: string
+            purpose:
+              type: string
+            trust_level:
+              type: string
+              enum: [full, partial, low, none]
+            controls:
+              type: array
+              items:
+                type: string
+                enum: [mfa, session_recording, just_in_time, vpn, bastion, network_isolation]
+        sbom_ref:
+          type: string
+          description: "Path to SBOM file"
+        last_audit:
+          type: string
+          format: date
+        config_ref:
+          type: string
+          description: "Path to config backup"
+
+  connectivity:
+    type: object
+    properties:
+      internal:
+        type: array
+        description: "Internal zone-to-zone connections"
+        items:
+          type: object
+          required: [from_zone, to_zone, conduit_type]
+          properties:
+            from_zone:
+              type: string
+            to_zone:
+              type: string
+            conduit_type:
+              type: string
+              enum: [firewall, data_diode, unidirectional_gateway, router, switch, direct]
+            protocols_allowed:
+              type: array
+              items:
+                type: string
+            rule_set_ref:
+              type: string
+
+      external:
+        type: array
+        description: "External connections (internet, vendor VPN, etc.)"
+        items:
+          type: object
+          required: [peer, trust, purpose]
+          properties:
+            peer:
+              type: string
+              description: "External entity name"
+            trust:
+              type: string
+              enum: [full, partial, low, none]
+            purpose:
+              type: string
+            protocols:
+              type: array
+              items:
+                type: string
+            controls:
+              type: array
+              items:
+                type: string
+            business_justification:
+              type: string
+            review_date:
+              type: string
+              format: date
+
+  docs:
+    type: object
+    properties:
+      locations:
+        type: array
+        items:
+          type: string
+        description: "Paths to documentation repositories"
+      sboms:
+        type: array
+        items:
+          type: object
+          properties:
+            path:
+              type: string
+            generated_by:
+              type: string
+              enum: [syft, cyclonedx-cli, spdx-sbom-generator, manual]
+            format:
+              type: string
+              enum: [spdx, cyclonedx]
+            timestamp:
+              type: string
+              format: date-time
+      network_diagrams:
+        type: array
+        items:
+          type: string
+      vendor_manuals:
+        type: array
+        items:
+          type: object
+          properties:
+            asset_id:
+              type: string
+            path:
+              type: string
+            version:
+              type: string
+
+  change_log:
+    type: array
+    description: "Audit trail of DR updates"
+    items:
+      type: object
+      required: [timestamp, author, change_type, description]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        author:
+          type: string
+        change_type:
+          type: string
+          enum: [asset_added, asset_removed, asset_modified, connectivity_changed, zone_restructure, firmware_update, config_change]
+        description:
+          type: string
+        assets_affected:
+          type: array
+          items:
+            type: string
+        approved_by:
+          type: string
+        change_ticket:
+          type: string
+
+  risk_assessment:
+    type: object
+    description: "Risk-based categorization (P3)"
+    properties:
+      methodology:
+        type: string
+        enum: [IEC62443, NIST_CSF, ISO27005, custom]
+      last_assessment:
+        type: string
+        format: date
+      high_risk_assets:
+        type: array
+        items:
+          type: string
+        description: "Asset IDs classified as high risk"
+
+  compliance:
+    type: object
+    properties:
+      frameworks:
+        type: array
+        items:
+          type: string
+          enum: [IEC62443, ISO27001, NIST_CSF, NERC_CIP, TSA_SD]
+      gaps:
+        type: array
+        items:
+          type: object
+          properties:
+            control_id:
+              type: string
+            description:
+              type: string
+            remediation_plan:
+              type: string
+
+# Example valid record
+example:
+  version: "1.0.0"
+  plant:
+    name: "Example Water Treatment Plant"
+    owner: "Municipal Water Authority"
+    location: "Anytown, USA"
+    criticality: "critical"
+    purdue_model: true
+
+  zones:
+    - name: "Level0_Process"
+      level: 0
+      security_level: "SL2"
+      description: "Physical process sensors and actuators"
+      assets:
+        - id: "SENSOR-001"
+          role: "Sensor"
+          vendor: "Endress+Hauser"
+          model: "Promag 10P"
+          criticality: "safety"
+          availability_constraint: "high"
+          exposure: "airgapped"
+          protocols:
+            - name: "hart"
+              port: "5094/udp"
+              peers: ["PLC-001"]
+              encrypted: false
+
+    - name: "Level1_Control"
+      level: 1
+      security_level: "SL3"
+      description: "PLCs and local control"
+      assets:
+        - id: "PLC-001"
+          role: "PLC"
+          vendor: "Siemens"
+          model: "S7-1500"
+          firmware_version: "V2.8"
+          ip_address: "10.1.1.10"
+          criticality: "production"
+          availability_constraint: "high"
+          exposure: "internal"
+          protocols:
+            - name: "profinet"
+              port: "102/tcp"
+              peers: ["HMI-001", "SCADA-001"]
+              encrypted: false
+              authenticated: true
+          config_ref: "datasets/configs/plc-001-backup.zip"
+
+  connectivity:
+    internal:
+      - from_zone: "Level1_Control"
+        to_zone: "Level2_Supervision"
+        conduit_type: "firewall"
+        protocols_allowed: ["opcua", "https"]
+        rule_set_ref: "datasets/configs/fw-l1-l2-rules.acl"
+
+    external:
+      - peer: "Siemens Remote Support"
+        trust: "partial"
+        purpose: "PLC maintenance and updates"
+        protocols: ["https", "ssh"]
+        controls: ["vpn", "mfa", "session_recording", "just_in_time"]
+        business_justification: "Critical firmware updates and diagnostics"
+        review_date: "2025-12-31"
+
+  docs:
+    locations:
+      - "s3://ctf-bucket/plantA/docs/"
+    sboms:
+      - path: "datasets/sboms/plc-001.spdx.json"
+        generated_by: "syft"
+        format: "spdx"
+        timestamp: "2025-10-21T12:00:00Z"
+
+  change_log:
+    - timestamp: "2025-10-21T10:00:00Z"
+      author: "ctf-player-001"
+      change_type: "asset_added"
+      description: "Initial DR creation"
+      approved_by: "ctf-admin"
+      change_ticket: "CHG-001"

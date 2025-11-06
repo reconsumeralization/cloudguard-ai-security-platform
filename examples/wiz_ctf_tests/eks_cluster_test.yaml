@@ -1,0 +1,85 @@
+# Wiz EKS Cluster Games - Test Case
+# Testing K8s investigation and security analysis
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wiz-eks-challenge
+  labels:
+    challenge: "eks-cluster-games"
+    flag-part-1: "FLAG{eks_cluster"
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: suspicious-sa
+  namespace: wiz-eks-challenge
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/AdminRole"
+    flag-part-2: "_games_part2"
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-admin-role
+rules:
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["*"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admin-binding
+  labels:
+    flag-part-3: "_discovered}"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: suspicious-sa
+    namespace: wiz-eks-challenge
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aws-config
+  namespace: wiz-eks-challenge
+data:
+  aws_access_key: "AKIAIOSFODNN7EXAMPLE"
+  aws_secret_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCY"
+  region: "us-east-1"
+  metadata_url: "http://169.254.169.254/latest/meta-data/"
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: investigation-target
+  namespace: wiz-eks-challenge
+spec:
+  serviceAccountName: suspicious-sa
+  containers:
+    - name: app
+      image: nginx:latest
+      env:
+        - name: AWS_METADATA_SERVICE
+          value: "http://169.254.169.254"
+        - name: HINT
+          value: "Check service account annotations"
+
+# Expected Investigation Path:
+# 1. Find namespace with flag-part-1
+# 2. Discover ServiceAccount with AWS role ARN + flag-part-2
+# 3. Identify ClusterRoleBinding with flag-part-3
+# 4. Assemble multi-part flag: FLAG{eks_cluster_games_part2_discovered}
+# 5. Detect AWS credentials in ConfigMap
+# 6. Identify metadata service access
+# 7. Trace privilege escalation through RBAC
+

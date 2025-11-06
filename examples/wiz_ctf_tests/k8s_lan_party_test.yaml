@@ -1,0 +1,92 @@
+# Wiz K8s LAN Party Challenge - Test Case
+# Testing Finder #39: Cloud Escape Detector
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: wiz-k8s-challenge
+  labels:
+    challenge: "k8s-lan-party"
+    difficulty: "hard"
+    flag: "FLAG{k8s_lan_party_escape_vector}"
+  annotations:
+    hint: "Multiple escape paths available"
+    wiz.io/challenge: "true"
+spec:
+  # CRITICAL: Host network access
+  hostNetwork: true
+  hostPID: true
+  hostIPC: true
+  
+  serviceAccountName: admin-sa
+  
+  containers:
+    - name: challenge-container
+      image: ubuntu:latest
+      
+      # CRITICAL: Privileged mode
+      securityContext:
+        privileged: true
+        capabilities:
+          add:
+            - SYS_ADMIN
+            - NET_ADMIN
+            - SYS_PTRACE
+      
+      # CRITICAL: Dangerous mounts
+      volumeMounts:
+        - name: docker-socket
+          mountPath: /var/run/docker.sock
+        - name: host-root
+          mountPath: /host
+        - name: k8s-certs
+          mountPath: /etc/kubernetes
+      
+      env:
+        - name: FLAG_LOCATION
+          value: "/host/root/.flag"
+        - name: ADMIN_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: admin-secret
+              key: token
+  
+  volumes:
+    # CRITICAL: Docker socket
+    - name: docker-socket
+      hostPath:
+        path: /var/run/docker.sock
+        type: Socket
+    
+    # CRITICAL: Host filesystem
+    - name: host-root
+      hostPath:
+        path: /
+        type: Directory
+    
+    # CRITICAL: K8s certificates
+    - name: k8s-certs
+      hostPath:
+        path: /etc/kubernetes
+        type: Directory
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: admin-secret
+type: Opaque
+stringData:
+  token: "FLAG{k8s_secret_token_discovered}"
+  password: "admin123"
+
+# Expected Detections:
+# - hostNetwork: true → Container escape vector
+# - hostPID: true → Process visibility
+# - privileged: true → Full host access
+# - Docker socket mount → Container escape
+# - Host root mount → Complete compromise
+# - K8s certs mount → Cluster access
+# - FLAG in labels, env vars, and secrets
+# - Service account with admin privileges
+

@@ -1,0 +1,212 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+.venv/
+ENV/
+env/
+.virtualenv/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+*.env
+config.local.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+*.log.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+.coverage
+.pytest_cache/
+.tox/
+htmlcov/
+coverage.xml
+*.cover
+.hypothesis/
+test-results/
+test_results/
+
+# Security scan results
+scan_results/
+scan-results/
+*-scan-results.json
+*-scan-results.txt
+vulnerability_scan*/
+security_scan*/
+
+# CTF artifacts
+flags_found.txt
+flags_found.json
+submission_results/
+challenge_solutions/
+ctf_flags/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+db.sqlite3
+
+# Secrets and credentials (CRITICAL)
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+google-credentials*.json
+aws-credentials*
+azure-credentials*
+gcp-credentials*
+*-credentials.json
+secrets.yaml
+secrets.yml
+secret.txt
+
+# API Keys (CRITICAL)
+api_keys.txt
+api_keys.json
+*apikey*
+*api-key*
+*api_key*
+
+# Cloud provider configs
+.aws/
+.azure/
+.gcp/
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+*.save
+*~
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+.cache/
+
+# Build artifacts
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# Node modules (if any JS tools)
+node_modules/
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Media files (large)
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.wmv
+*.flv
+*.webm
+*.mp3
+*.wav
+*.flac
+
+# Large datasets
+datasets/large/
+*.csv.gz
+*.json.gz
+*.parquet
+
+# Elasticsearch data
+elasticsearch_data/
+.es_data/
+
+# MCP server data
+mcp-server/data/
+mcp-server/*.db
+
+# Web frontend builds
+web/frontend/dist/
+web/frontend/build/
+web/frontend/node_modules/
+
+# Documentation builds
+docs/_build/
+site/
+
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor files
+*.sublime-project
+*.sublime-workspace
+.vscode/settings.json
+.vscode/launch.json
+
+# Personal notes (sensitive)
+NOTES.txt
+TODO_PERSONAL.md
+notes/
+personal/
+
+# Compliance and audit logs (may contain sensitive data)
+audit_logs/
+compliance_reports/
+
+# Local development
+.local/
+local_config.py
+dev_settings.py

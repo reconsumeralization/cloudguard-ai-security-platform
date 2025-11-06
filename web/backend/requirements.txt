@@ -1,0 +1,22 @@
+# Core Flask
+Flask==3.0.0
+Flask-CORS==4.0.0
+Flask-SocketIO==5.3.5
+python-socketio==5.10.0
+PyYAML==6.0.1
+Werkzeug==3.0.1
+
+# Security & Auth
+PyJWT==2.8.0
+bcrypt==4.1.0
+python-dotenv==1.0.0  # For loading .env files
+
+# Optional: Enhanced features
+# python-magic>=0.4.27       # MIME type detection
+# python-magic-bin>=0.4.27   # Windows binary
+# playwright>=1.40.0         # MCP browser automation
+# psycopg2-binary>=2.9.9     # PostgreSQL
+# redis>=5.0.1               # Caching/rate limiting
+# rq>=1.15.1                 # Background jobs
+# prometheus-client>=0.19.0  # Metrics
+# sentry-sdk[flask]>=1.39.1  # Error tracking

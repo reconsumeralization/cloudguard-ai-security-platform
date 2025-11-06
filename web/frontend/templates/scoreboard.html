@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoreboard - OT-DefRec CTF</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🏭 OT-DefRec CTF</h1>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/scoreboard" class="active">Scoreboard</a>
+                <a href="/submit">Submit</a>
+                <a href="/admin">Admin</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="scoreboard-header">
+            <h1>Live Scoreboard</h1>
+            <div class="scoreboard-stats">
+                <div class="stat">
+                    <span class="stat-value" id="teamCount">0</span>
+                    <span class="stat-label">Teams</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="submissionCount">0</span>
+                    <span class="stat-label">Submissions</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-value" id="avgScore">0</span>
+                    <span class="stat-label">Avg Score</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="scoreboard-table">
+            <table id="scoreboardTable">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Team</th>
+                        <th>P1<br><small>200</small></th>
+                        <th>P2<br><small>150</small></th>
+                        <th>P3<br><small>200</small></th>
+                        <th>P4<br><small>250</small></th>
+                        <th>P5<br><small>150</small></th>
+                        <th>Bonus<br><small>50</small></th>
+                        <th>Total<br><small>1000</small></th>
+                        <th>Last Submit</th>
+                    </tr>
+                </thead>
+                <tbody id="scoreboardBody">
+                    <tr class="loading">
+                        <td colspan="10">Loading scoreboard...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="scoreboard-legend">
+            <h3>Scoring</h3>
+            <ul>
+                <li><strong>P1:</strong> Build the Record (200 pts - Auto)</li>
+                <li><strong>P2:</strong> InfoSec Program (150 pts - Manual)</li>
+                <li><strong>P3:</strong> Risk Categorization (200 pts - Auto)</li>
+                <li><strong>P4:</strong> Connectivity (250 pts - Auto)</li>
+                <li><strong>P5:</strong> Third-Party Risk (150 pts - Manual)</li>
+                <li><strong>Bonus:</strong> SBOM & Supply Chain (50 pts - Auto)</li>
+            </ul>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 OT-DefRec CTF</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/static/scoreboard.js"></script>
+</body>
+</html>

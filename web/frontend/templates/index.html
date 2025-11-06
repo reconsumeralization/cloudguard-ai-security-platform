@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OT-DefRec CTF</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">🏭 OT-DefRec CTF</h1>
+            <div class="nav-links">
+                <a href="/" class="active">Home</a>
+                <a href="/scoreboard">Scoreboard</a>
+                <a href="/submit">Submit</a>
+                <a href="/admin">Admin</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Operational Technology Definitive Record CTF</h1>
+            <p class="subtitle">Build and maintain a definitive view of your OT architecture</p>
+            <p>Based on CISA/NCSC Joint Guidance (Sep 29, 2025)</p>
+        </section>
+
+        <section class="challenges">
+            <h2>Challenges</h2>
+            <div class="challenge-grid">
+                <div class="challenge-card">
+                    <div class="challenge-header p1">
+                        <h3>P1: Build the Record</h3>
+                        <span class="points">200 pts</span>
+                    </div>
+                    <p>Create an authoritative Definitive Record from artifacts</p>
+                    <ul>
+                        <li>Parse config backups</li>
+                        <li>Map network topology</li>
+                        <li>Document assets & zones</li>
+                    </ul>
+                    <span class="badge auto">Auto-Graded</span>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-header p2">
+                        <h3>P2: InfoSec Program</h3>
+                        <span class="points">150 pts</span>
+                    </div>
+                    <p>Classify and secure OT information assets</p>
+                    <ul>
+                        <li>Information classification</li>
+                        <li>Control mapping</li>
+                        <li>Risk-based policies</li>
+                    </ul>
+                    <span class="badge manual">Manual Review</span>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-header p3">
+                        <h3>P3: Risk Categorization</h3>
+                        <span class="points">200 pts</span>
+                    </div>
+                    <p>Score criticality, exposure, and availability</p>
+                    <ul>
+                        <li>Asset risk scoring</li>
+                        <li>IEC 62443 alignment</li>
+                        <li>Priority matrix</li>
+                    </ul>
+                    <span class="badge auto">Auto-Graded</span>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-header p4">
+                        <h3>P4: Connectivity</h3>
+                        <span class="points">250 pts</span>
+                    </div>
+                    <p>Document protocols, ports, and firewall rules</p>
+                    <ul>
+                        <li>Flow analysis</li>
+                        <li>PCAP parsing</li>
+                        <li>Firewall ACLs</li>
+                    </ul>
+                    <span class="badge auto">Auto-Graded</span>
+                </div>
+
+                <div class="challenge-card">
+                    <div class="challenge-header p5">
+                        <h3>P5: Third-Party Risk</h3>
+                        <span class="points">150 pts</span>
+                    </div>
+                    <p>Assess vendor/integrator connections</p>
+                    <ul>
+                        <li>Trust classification</li>
+                        <li>Access controls</li>
+                        <li>Compensating measures</li>
+                    </ul>
+                    <span class="badge manual">Manual Review</span>
+                </div>
+
+                <div class="challenge-card bonus">
+                    <div class="challenge-header">
+                        <h3>Bonus: SBOM</h3>
+                        <span class="points">50 pts</span>
+                    </div>
+                    <p>Generate and scan SBOMs</p>
+                    <ul>
+                        <li>Syft generation</li>
+                        <li>Grype scanning</li>
+                        <li>Vulnerability triage</li>
+                    </ul>
+                    <span class="badge auto">Auto-Graded</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="getting-started">
+            <h2>Getting Started</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Register Your Team</h3>
+                    <p>Create a team account to start competing</p>
+                    <button class="btn primary" onclick="showRegisterModal()">Register</button>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Download Artifacts</h3>
+                    <p>Get the challenge materials and OT artifacts</p>
+                    <button class="btn secondary">Download (Coming Soon)</button>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Submit Solutions</h3>
+                    <p>Upload your deliverables and get instant feedback</p>
+                    <a href="/submit" class="btn primary">Submit</a>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Track Progress</h3>
+                    <p>Watch the live scoreboard and compete</p>
+                    <a href="/scoreboard" class="btn primary">Scoreboard</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="info">
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3>⏱️ Duration</h3>
+                    <p>8 hours (configurable)</p>
+                </div>
+                <div class="info-card">
+                    <h3>👥 Team Size</h3>
+                    <p>2-4 people</p>
+                </div>
+                <div class="info-card">
+                    <h3>🎯 Total Points</h3>
+                    <p>1000 points</p>
+                </div>
+                <div class="info-card">
+                    <h3>🔒 Safe & Blue-Team</h3>
+                    <p>No live OT systems</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Register Team</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="teamName">Team Name:</label>
+                    <input type="text" id="teamName" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email (optional):</label>
+                    <input type="email" id="email">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="btn primary">Register</button>
+            </form>
+            <div id="registerMessage"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 OT-DefRec CTF | Based on CISA/NCSC Guidance</p>
+            <p>Safe, Blue-Team, Educational | No Live OT Systems</p>
+        </div>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

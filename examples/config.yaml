@@ -1,0 +1,261 @@
+# CTF Platform Configuration File
+# Copy this to your working directory and customize
+
+# Flag Finders Configuration
+flag_finders:
+  # Minimum confidence threshold (0.0 - 1.0)
+  min_confidence: 0.65
+  
+  # Timeout per file scan (seconds)
+  timeout_seconds: 30
+  
+  # Enable/disable specific finders
+  # Use "all" or list specific finder names
+  enabled_finders: "all"
+  # enabled_finders:
+  #   - "Regex Standard"
+  #   - "Base64 Decoder"
+  #   - "AI Semantic"
+  
+  # Exclude certain finders (heavy/slow ones)
+  excluded_finders:
+    - "Audio Analyzer"  # Disable if no audio challenges
+    - "Video Analyzer"  # Disable if no video challenges
+  
+  # File size limits (MB)
+  max_file_size_mb: 100
+  
+  # Flag format validation
+  flag_patterns:
+    - "FLAG\\{[^}]+\\}"
+    - "CTF\\{[^}]+\\}"
+    - "flag\\{[^}]+\\}"
+
+# Intelligent Orchestrator Configuration
+orchestrator:
+  # Enable adaptive learning
+  adaptive_learning: true
+  
+  # Maximum finders to use per scan (adaptive mode)
+  max_finders_per_scan: 15
+  
+  # Enable cross-file correlation
+  correlation_enabled: true
+  
+  # Statistics persistence
+  stats_file: ".orchestrator_stats.json"
+  
+  # Learning rate (0.0 - 1.0)
+  learning_rate: 0.1
+
+# Automation Configuration
+automation:
+  # Directories to monitor
+  watch_paths:
+    - ./challenges
+    - ./downloads
+    - ./new_files
+  
+  # Enable automatic flag submission
+  auto_submit: false
+  
+  # Auto-submit only if confidence >= this
+  auto_submit_min_confidence: 0.85
+  
+  # Debounce time (seconds) - wait before scanning
+  debounce_seconds: 2.0
+  
+  # File patterns to monitor
+  file_patterns:
+    - "*.txt"
+    - "*.pcap"
+    - "*.zip"
+    - "*.tar"
+    - "*.gz"
+    - "*.jpg"
+    - "*.png"
+    - "*.pdf"
+    - "*.docx"
+    - "*.yaml"
+    - "*.json"
+  
+  # Patterns to ignore
+  ignore_patterns:
+    - "*.tmp"
+    - "*.log"
+    - "*~"
+    - ".git/*"
+    - "node_modules/*"
+  
+  # Recursive monitoring
+  recursive: true
+
+# Parallel Processing Configuration
+processor:
+  # Number of parallel workers
+  # Set to 0 for auto-detect (CPU count - 1)
+  workers: 0
+  
+  # Queue size limit
+  queue_size: 1000
+  
+  # Timeout per file (seconds)
+  timeout: 300
+  
+  # Max memory usage (percent)
+  max_memory_percent: 80
+  
+  # Batch size for processing
+  chunk_size: 100
+
+# Cache Configuration
+cache:
+  # Enable caching
+  enabled: true
+  
+  # Cache directory
+  directory: .cache
+  
+  # Cache TTL (days)
+  ttl_days: 7
+  
+  # Enable deduplication (by file hash)
+  deduplication: true
+  
+  # Max cache size (MB)
+  max_size_mb: 1000
+
+# Submission Configuration
+submitter:
+  # CTF platform API URL
+  api_url: "https://ctf.example.com/api/submit"
+  
+  # API authentication token (use environment variable!)
+  api_token: "${CTF_API_TOKEN}"
+  
+  # Team ID
+  team_id: "${CTF_TEAM_ID}"
+  
+  # Rate limiting
+  max_submissions_per_minute: 10
+  max_submissions_per_hour: 100
+  
+  # Retry configuration
+  max_retries: 3
+  retry_delay_seconds: 5
+  exponential_backoff: true
+  
+  # Submission strategy
+  # Options: conservative, aggressive, adaptive
+  strategy: "conservative"
+
+# Webhook Configuration
+webhooks:
+  # Webhook endpoints
+  endpoints:
+    - url: "https://your-server.com/api/flags"
+      type: "generic"
+      enabled: true
+      
+    # Slack webhook
+    - url: "${SLACK_WEBHOOK_URL}"
+      type: "slack"
+      channel: "#ctf-flags"
+      username: "FlagBot"
+      enabled: false
+      
+    # Discord webhook
+    - url: "${DISCORD_WEBHOOK_URL}"
+      type: "discord"
+      username: "CTF Flag Finder"
+      enabled: false
+  
+  # Confidence threshold for notifications
+  min_confidence: 0.75
+  
+  # Rate limiting (per minute)
+  rate_limit: 10
+
+# Logging Configuration
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: "INFO"
+  
+  # Log file path
+  file: "ctf_platform.log"
+  
+  # Log rotation
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+  
+  # Log format
+  format: "[%(asctime)s] %(levelname)s - %(name)s - %(message)s"
+  
+  # Console output
+  console_enabled: true
+
+# Cloud Security Configuration
+cloud_security:
+  # Enable cloud security scanning
+  enabled: true
+  
+  # Active testing (WARNING: Only for CTF/authorized tests!)
+  active_testing: false
+  
+  # Timeout for active tests (seconds)
+  timeout_seconds: 30
+  
+  # Check specific vectors
+  check_docker_socket: true
+  check_privileged: true
+  check_kubernetes: true
+  check_cloud_metadata: true
+  check_service_accounts: true
+
+# OSINT Configuration
+osint:
+  # Enable OSINT scanning
+  enabled: true
+  
+  # Google Dorks categories to use
+  categories:
+    - "authentication"
+    - "sensitive_files"
+    - "vulnerabilities"
+  
+  # Local pattern matching only (safe)
+  local_only: true
+
+# Performance Monitoring
+monitoring:
+  # Enable performance monitoring
+  enabled: true
+  
+  # Dashboard refresh rate (seconds)
+  refresh_rate: 1.0
+  
+  # Show system resources
+  show_resources: true
+  
+  # Export metrics
+  metrics_file: "metrics.json"
+  metrics_interval: 60  # seconds
+
+# Testing Configuration
+testing:
+  # Enable test mode (no actual submissions)
+  test_mode: false
+  
+  # Mock API responses
+  mock_api: false
+  
+  # Test data directory
+  test_data_dir: "./examples/test_data"
+
+# Environment Variables
+# Set these in your shell or .env file:
+# export CTF_API_TOKEN="your_token_here"
+# export CTF_TEAM_ID="team_123"
+# export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."
+# export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
+

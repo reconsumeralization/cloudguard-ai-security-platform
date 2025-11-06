@@ -1,0 +1,45 @@
+# Intelligent Flag Finding System Requirements (Finders 31-38 + Orchestrator)
+# Extends base flag finders with ML, audio/video, and advanced analysis
+
+# Include base requirements
+-r requirements_flag_finders.txt
+
+# Machine Learning
+scikit-learn>=1.3.0
+numpy>=1.24.0
+scipy>=1.11.0
+joblib>=1.3.0
+
+# Fuzzy matching
+rapidfuzz>=3.3.0
+python-Levenshtein>=0.21.1
+
+# Audio analysis
+librosa>=0.10.1
+soundfile>=0.12.1
+pydub>=0.25.1
+
+# Video analysis
+moviepy>=1.0.3
+ffmpeg-python>=0.2.0
+
+# Document parsing (enhanced)
+pdfplumber>=0.10.2
+python-docx>=0.8.11
+odfpy>=1.4.1
+xlrd>=2.0.1
+
+# Natural Language Processing
+nltk>=3.8.1
+
+# Graph analysis
+networkx>=3.1
+
+# Performance monitoring
+psutil>=5.9.5
+
+# Statistics
+pandas>=2.0.0
+
+# Progress tracking
+rich>=13.5.2

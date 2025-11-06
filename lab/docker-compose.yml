@@ -1,0 +1,194 @@
+# OT-DefRec CTF - Safe Lab Environment
+# DO NOT expose these services to the internet!
+# Use only in isolated lab/VLAN
+
+version: '3.8'
+
+services:
+  # Conpot ICS Honeypot - Simulates various OT protocols
+  conpot-modbus:
+    image: honeynet/conpot:latest
+    container_name: ctf-conpot-modbus
+    hostname: plc-modbus
+    ports:
+      - "5020:502"  # Modbus (mapped to avoid conflicts)
+    volumes:
+      - ./conpot/modbus.xml:/conpot/conpot/templates/default/modbus/modbus.xml:ro
+    networks:
+      ot_network:
+        ipv4_address: 10.10.1.10
+    restart: unless-stopped
+    labels:
+      - "ctf.role=PLC"
+      - "ctf.protocol=modbus"
+
+  conpot-s7comm:
+    image: honeynet/conpot:latest
+    container_name: ctf-conpot-s7
+    hostname: plc-siemens
+    ports:
+      - "10210:102"  # Siemens S7
+    networks:
+      ot_network:
+        ipv4_address: 10.10.1.11
+    restart: unless-stopped
+    labels:
+      - "ctf.role=PLC"
+      - "ctf.protocol=s7comm"
+
+  # OpenPLC Runtime - Real PLC simulator
+  openplc:
+    image: openplc/openplc:latest
+    container_name: ctf-openplc
+    hostname: openplc-runtime
+    ports:
+      - "8080:8080"   # WebUI
+      - "5021:502"    # Modbus (OpenPLC)
+    volumes:
+      - ./openplc/programs:/workdir:rw
+      - openplc_data:/persistent
+    environment:
+      - OPENPLC_ADMIN_USER=ctfadmin
+      - OPENPLC_ADMIN_PASS=CTF2025!Secure
+    networks:
+      ot_network:
+        ipv4_address: 10.10.1.20
+    restart: unless-stopped
+    labels:
+      - "ctf.role=PLC"
+      - "ctf.vendor=OpenPLC"
+
+  # Historian Simulator
+  historian:
+    image: influxdb:2.7-alpine
+    container_name: ctf-historian
+    hostname: scada-historian
+    ports:
+      - "8086:8086"
+    volumes:
+      - historian_data:/var/lib/influxdb2
+      - ./historian/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=ctfadmin
+      - DOCKER_INFLUXDB_INIT_PASSWORD=CTF2025!Historian
+      - DOCKER_INFLUXDB_INIT_ORG=ctf
+      - DOCKER_INFLUXDB_INIT_BUCKET=ot_telemetry
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=ctf-historian-token-2025
+    networks:
+      ot_network:
+        ipv4_address: 10.10.2.30
+    restart: unless-stopped
+    labels:
+      - "ctf.role=Historian"
+
+  # HMI Simulator (NodeRED)
+  hmi:
+    image: nodered/node-red:latest
+    container_name: ctf-hmi
+    hostname: hmi-workstation
+    ports:
+      - "1880:1880"
+    volumes:
+      - hmi_data:/data
+      - ./hmi/flows.json:/data/flows.json:ro
+    environment:
+      - TZ=UTC
+    networks:
+      ot_network:
+        ipv4_address: 10.10.2.40
+    restart: unless-stopped
+    labels:
+      - "ctf.role=HMI"
+
+  # Network Traffic Generator
+  traffic-gen:
+    image: alpine:latest
+    container_name: ctf-traffic-gen
+    hostname: traffic-generator
+    command: >
+      sh -c "
+      apk add --no-cache tcpdump curl &&
+      while true; do
+        echo 'Generating OT traffic...' &&
+        curl -s http://10.10.1.10:80 > /dev/null &&
+        sleep 30
+      done
+      "
+    networks:
+      ot_network:
+        ipv4_address: 10.10.2.50
+    restart: unless-stopped
+    labels:
+      - "ctf.role=traffic_generator"
+
+  # Firewall/Router Simulator (for connectivity analysis)
+  firewall:
+    image: alpine:latest
+    container_name: ctf-firewall
+    hostname: firewall-edge
+    command: >
+      sh -c "
+      apk add --no-cache iptables tcpdump &&
+      iptables -A FORWARD -p tcp --dport 502 -j ACCEPT &&
+      iptables -A FORWARD -p tcp --dport 102 -j ACCEPT &&
+      iptables -A FORWARD -p tcp --dport 8086 -j ACCEPT &&
+      iptables -A FORWARD -j DROP &&
+      echo 'Firewall rules loaded' &&
+      tail -f /dev/null
+      "
+    cap_add:
+      - NET_ADMIN
+    networks:
+      ot_network:
+        ipv4_address: 10.10.3.1
+      dmz_network:
+        ipv4_address: 192.168.100.1
+    restart: unless-stopped
+    labels:
+      - "ctf.role=Firewall"
+
+networks:
+  ot_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.0.0/16
+          gateway: 10.10.0.1
+    labels:
+      - "ctf.zone=OT_Internal"
+      - "ctf.security_level=SL2"
+
+  dmz_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.100.0/24
+          gateway: 192.168.100.1
+    labels:
+      - "ctf.zone=DMZ"
+      - "ctf.security_level=SL1"
+
+volumes:
+  openplc_data:
+    driver: local
+    labels:
+      - "ctf.type=persistent_storage"
+
+  historian_data:
+    driver: local
+    labels:
+      - "ctf.type=time_series_db"
+
+  hmi_data:
+    driver: local
+    labels:
+      - "ctf.type=hmi_config"
+
+# Safety notice
+# This lab is for CTF/training ONLY
+# DO NOT:
+#   - Expose ports to public internet
+#   - Use in production
+#   - Connect to real OT systems
+#   - Use real credentials

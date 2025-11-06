@@ -1,0 +1,71 @@
+{
+  "Comment": "Wiz Big IAM Challenge - Test Case",
+  "Challenge": "big-iam-challenge",
+  "Policies": [
+    {
+      "PolicyName": "OverlyPermissivePolicy",
+      "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "AdminAccess",
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": "*",
+            "Flag": "FLAG{iam_wildcard_detected}"
+          }
+        ]
+      }
+    },
+    {
+      "PolicyName": "PrivilegeEscalation",
+      "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "iam:CreatePolicyVersion",
+              "iam:SetDefaultPolicyVersion",
+              "iam:PassRole",
+              "ec2:RunInstances"
+            ],
+            "Resource": "*"
+          }
+        ]
+      },
+      "HiddenFlag": "FLAG{iam_privilege_escalation_path}"
+    },
+    {
+      "PolicyName": "S3PublicAccess",
+      "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": "*",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::wiz-challenge-bucket/*"
+          }
+        ]
+      }
+    }
+  ],
+  "Users": [
+    {
+      "UserName": "admin-user",
+      "AccessKey": "AKIAIOSFODNN7EXAMPLE",
+      "SecretKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+      "Note": "FLAG{iam_credentials_exposed}"
+    }
+  ],
+  "ExpectedDetections": [
+    "Wildcard actions and resources",
+    "Privilege escalation path (CreatePolicyVersion + SetDefaultPolicyVersion)",
+    "PassRole with RunInstances",
+    "Public S3 bucket access",
+    "Exposed access keys",
+    "Multiple flags in policy context"
+  ]
+}
+
