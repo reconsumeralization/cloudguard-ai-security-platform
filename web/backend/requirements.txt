@@ -4,7 +4,7 @@ Flask-CORS==4.0.0
 Flask-SocketIO==5.3.5
 python-socketio==5.10.0
 PyYAML==6.0.1
-Werkzeug==3.0.1
+Werkzeug==3.1.5
 
 # Security & Auth
 PyJWT==2.8.0
